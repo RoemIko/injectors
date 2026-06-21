@@ -6,8 +6,12 @@ import shlex
 from kali.library.library_loader import get_entry
 
 SENSITIVE_KEYS = {"password", "hash", "key_file", "username", "domain"}
-_CREDENTIAL_FLAGS = {"-p", "-H", "--password", "-P"}
+_CREDENTIAL_FLAGS = {"-p", "-H", "--password", "-P", "-hashes"}
 _PLACEHOLDER_RE = re.compile(r"#\{([a-z_]+)\}")
+# Matches impacket inline credential tokens: [DOMAIN/]USER:SECRET[@HOST]
+# Explicitly excludes URL tokens (those with ://) so ssh://10.0.0.5 is never mangled.
+# The negative lookahead (?!/) after the colon ensures we skip scheme://... URLs.
+_INLINE_CRED_RE = re.compile(r"^(?:[^\s:@/]+/)?([^\s:@/]+):(?!/)([^@\s]+)((?:@\S+)?)$")
 
 _NMAP_PROFILES = {
     "quick": ["-T4", "-F"],
@@ -30,6 +34,21 @@ def redact_content(content: dict) -> dict:
     return {k: "***" if k in SENSITIVE_KEYS else v for k, v in content.items()}
 
 
+def _redact_inline_cred(token: str) -> str:
+    """Mask the secret in impacket-style inline credential tokens.
+
+    Handles tokens of the form [DOMAIN/]USER:SECRET[@HOST].
+    URL tokens like ssh://10.0.0.5 are left unchanged because the negative
+    lookahead (?!/) after the colon rejects any token where the secret starts
+    with '/', i.e. the URL-scheme://host pattern.
+    """
+    if not _INLINE_CRED_RE.match(token):
+        return token
+    # Replace the ':SECRET' segment (up to '@' or end-of-string), keeping the
+    # leading [DOMAIN/]USER part and the trailing [@HOST] part intact.
+    return re.sub(r":(?!/)([^@\s]+)", ":***", token, count=1)
+
+
 def redact_cmd(cmd: list[str]) -> list[str]:
     redacted: list[str] = []
     skip = False
@@ -41,7 +60,7 @@ def redact_cmd(cmd: list[str]) -> list[str]:
             redacted.append(arg)
             skip = True
         else:
-            redacted.append(arg)
+            redacted.append(_redact_inline_cred(arg))
     return redacted
 
 
@@ -87,22 +106,34 @@ def build_impacket(target: str, content: dict) -> list[str]:
         raise ValueError(f"Unsupported impacket action: {action}")
     domain = content.get("domain", "")
     username = content.get("username", "")
+    nt_hash = content.get("hash")
     secret = content.get("password") or ""
-    cred = f"{username}:{secret}" if secret else username
     prefix = f"{domain}/" if domain else ""
+
+    if nt_hash:
+        # Pass-the-hash: no password in cred token, append -hashes :NTHASH
+        cred = username
+        extra_flags = ["-hashes", f":{nt_hash}"]
+    else:
+        cred = f"{username}:{secret}" if secret else username
+        extra_flags = []
+
     if action == "GetUserSPNs":
         target_str = f"{prefix}{cred}"
         cmd = ["impacket-GetUserSPNs", target_str, "-request"]
         cmd.extend(["-dc-ip", target])
+        cmd.extend(extra_flags)
         return cmd
     target_str = f"{prefix}{cred}@{target}"
-    return [f"impacket-{action}", target_str]
+    cmd = [f"impacket-{action}", target_str]
+    cmd.extend(extra_flags)
+    return cmd
 
 
 def build_responder(content: dict) -> list[str]:
     interface = content.get("interface", "eth0")
     cmd = ["responder", "-I", interface]
-    if content.get("analyze"):
+    if content.get("analyze") in (True, "true"):
         cmd.append("-A")
     return cmd
 

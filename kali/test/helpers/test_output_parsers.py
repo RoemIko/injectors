@@ -52,6 +52,19 @@ class TestParsers(unittest.TestCase):
         res = op.parse(NMAP_OUT, "nmap")
         self.assertIn("22/ssh", res["outputs"]["open_ports"])
 
+    # FIX 4: parsers must also emit 'text' key so declared contract output is populated
+    def test_nmap_parser_includes_text(self):
+        """FIX 4: parse_nmap must return both open_ports AND text"""
+        out = op.parse_nmap(NMAP_OUT)
+        self.assertIn("open_ports", out)
+        self.assertIn("text", out)
+
+    def test_responder_parser_includes_text(self):
+        """FIX 4: parse_responder must return both captured_hashes AND text"""
+        out = op.parse_responder(RESPONDER_OUT)
+        self.assertIn("captured_hashes", out)
+        self.assertIn("text", out)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -116,6 +116,58 @@ class TestRedaction(unittest.TestCase):
         red = cb.redact_cmd(["hydra", "-l", "root", "-p", "toor", "ssh://x"])
         self.assertEqual(red, ["hydra", "-l", "root", "-p", "***", "ssh://x"])
 
+    # FIX 1: inline impacket credential redaction
+    def test_redact_cmd_inline_cred_with_domain_and_host(self):
+        """FIX 1: corp/adm:hunter2@10.0.0.5 -> corp/adm:***@10.0.0.5"""
+        red = cb.redact_cmd(["impacket-psexec", "corp/adm:hunter2@10.0.0.5"])
+        self.assertEqual(red, ["impacket-psexec", "corp/adm:***@10.0.0.5"])
+
+    def test_redact_cmd_inline_cred_no_host(self):
+        """FIX 1: corp/adm:hunter2 (GetUserSPNs style) -> corp/adm:***"""
+        red = cb.redact_cmd(["impacket-GetUserSPNs", "corp/adm:hunter2", "-request"])
+        self.assertEqual(red, ["impacket-GetUserSPNs", "corp/adm:***", "-request"])
+
+    def test_redact_cmd_url_token_unchanged(self):
+        """FIX 1: URL tokens like ssh://10.0.0.5 must NOT be mangled"""
+        red = cb.redact_cmd(["hydra", "-l", "root", "-p", "toor", "ssh://10.0.0.5"])
+        self.assertEqual(red, ["hydra", "-l", "root", "-p", "***", "ssh://10.0.0.5"])
+
+
+class TestResponderAnalyzeToggle(unittest.TestCase):
+    # FIX 2: analyze toggle with string "true"/"false"
+    def test_analyze_string_true_adds_flag(self):
+        """FIX 2: analyze='true' (string) must add -A"""
+        cmd = cb.build_responder({"interface": "eth0", "analyze": "true"})
+        self.assertIn("-A", cmd)
+
+    def test_analyze_string_false_no_flag(self):
+        """FIX 2: analyze='false' (string) must NOT add -A"""
+        cmd = cb.build_responder({"interface": "eth0", "analyze": "false"})
+        self.assertNotIn("-A", cmd)
+
+    def test_analyze_bool_true_still_works(self):
+        """FIX 2: existing bool True must still add -A"""
+        cmd = cb.build_responder({"interface": "eth0", "analyze": True})
+        self.assertIn("-A", cmd)
+
+
+class TestImpacketPassTheHash(unittest.TestCase):
+    # FIX 3: pass-the-hash via hash field
+    def test_hash_field_builds_hashes_flag(self):
+        """FIX 3: hash present -> -hashes :HASH in argv, cred has no cleartext secret"""
+        cmd = cb.build_impacket(
+            "10.0.0.5",
+            {"action": "psexec", "domain": "corp", "username": "adm", "hash": "aad3b435:31d6cfe0"},
+        )
+        self.assertEqual(cmd[0], "impacket-psexec")
+        self.assertIn("-hashes", cmd)
+        idx = cmd.index("-hashes")
+        self.assertEqual(cmd[idx + 1], ":aad3b435:31d6cfe0")
+        # cred token must be corp/adm@10.0.0.5 (no cleartext password)
+        self.assertIn("corp/adm@10.0.0.5", cmd)
+        # no plaintext secret in any token
+        self.assertNotIn("aad3b435:31d6cfe0@10.0.0.5", cmd)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -9,7 +9,7 @@ _RESPONDER_HASH_RE = re.compile(r"Hash\s*:\s*(\S+)")
 
 def parse_nmap(stdout: str) -> dict:
     ports = [f"{m.group(1)}/{m.group(2)}" for m in _NMAP_PORT_RE.finditer(stdout)]
-    return {"open_ports": ports}
+    return {"open_ports": ports, "text": stdout}
 
 
 def parse_hydra(stdout: str) -> dict:
@@ -22,7 +22,7 @@ def parse_hydra(stdout: str) -> dict:
 
 def parse_responder(stdout: str) -> dict:
     hashes = [m.group(1) for m in _RESPONDER_HASH_RE.finditer(stdout)]
-    return {"captured_hashes": hashes}
+    return {"captured_hashes": hashes, "text": stdout}
 
 
 def parse_impacket(stdout: str) -> dict:
