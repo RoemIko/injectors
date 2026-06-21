@@ -244,14 +244,14 @@ workflows:
       - test:
           matrix:
             parameters:
-              injector_name: ["http-query", "netexec", "nmap", "nuclei"]
+              injector_name: ["http-query", "kali", "netexec", "nmap", "nuclei"]
           filters:
             tags:
               only: /[0-9]+(\.[0-9]+)+(\.[0-9]+)*/
       - build_docker_images:
           matrix:
             parameters:
-              injector_name: [ "aws", "http-query", "netexec", "nmap", "nuclei", "shodan", "teams" ]
+              injector_name: [ "aws", "http-query", "kali", "netexec", "nmap", "nuclei", "shodan", "teams" ]
           requires:
             - ensure_formatting
             - linter

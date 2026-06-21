@@ -1,0 +1,18 @@
+{
+  "title": "Kali",
+  "slug": "openaev_kali",
+  "description": "Allow OAEV to perform remote attacks from a Kali Linux toolbox (nmap, hydra, impacket, responder, and a HackTricks command library)",
+  "short_description": "Run remote attacks from a Kali Linux container",
+  "use_cases": ["Technical"],
+  "verified": false,
+  "last_verified_date": "",
+  "playbook_supported": false,
+  "max_confidence_level": 80,
+  "support_version": "",
+  "subscription_link": "https://www.kali.org/",
+  "source_code": "",
+  "manager_supported": true,
+  "container_version": "rolling",
+  "container_image": "openaev/injector-kali",
+  "container_type": "INJECTOR"
+}
