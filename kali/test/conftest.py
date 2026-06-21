@@ -18,5 +18,8 @@ for mod_path in (
     "pyoaev.apis.inputs.search",
     "pyoaev.client",
     "pyoaev.config",
+    "injector_common",
+    "injector_common.constants",
+    "injector_common.targets",
 ):
     sys.modules[mod_path] = MagicMock()
