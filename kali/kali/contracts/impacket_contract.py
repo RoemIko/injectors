@@ -3,7 +3,6 @@ from pyoaev.contracts.contract_config import (
     Contract,
     ContractConfig,
     ContractSelect,
-    ContractText,
     SupportedLanguage,
 )
 from pyoaev.security_domain.types import SecurityDomains
