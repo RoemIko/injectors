@@ -45,7 +45,7 @@ To add new techniques, open a data-only PR that edits `kali/library/attack_libra
 
 2. **Configure environment**
    ```bash
-   cp .env.example .env
+   cp .env.sample .env
    # Fill in OPENAEV_URL, OPENAEV_TOKEN, OPENAEV_TENANT_ID, INJECTOR_ID, INJECTOR_NAME, INJECTOR_LOG_LEVEL
    ```
 

@@ -262,7 +262,7 @@ workflows:
       - publish_images:
           matrix:
             parameters:
-              injector_name: [ "aws", "http-query", "netexec", "nmap", "nuclei", "shodan", "teams" ]
+              injector_name: [ "aws", "http-query", "kali", "netexec", "nmap", "nuclei", "shodan", "teams" ]
           requires:
             - build_docker_images
           filters:
