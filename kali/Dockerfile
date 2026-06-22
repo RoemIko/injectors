@@ -33,7 +33,11 @@ COPY --from=injector_common ./ ./
 ARG installdir=/opt/injector
 WORKDIR ${installdir}
 COPY --from=builder ${installdir} ${installdir}
-COPY --from=builder /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
+# Debian/Kali's system python3 resolves third-party packages from dist-packages,
+# not site-packages (the layout the python:3.13-slim builder uses). Copy the
+# builder's site-packages into dist-packages so `python3 -m kali...` and pyoaev
+# are importable at runtime.
+COPY --from=builder /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/dist-packages
 
 ARG PYOAEV_GIT_BRANCH_OVERRIDE
 RUN if [ -n "${PYOAEV_GIT_BRANCH_OVERRIDE}" ] ; then \
