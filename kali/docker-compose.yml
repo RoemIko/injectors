@@ -8,4 +8,12 @@ services:
       - INJECTOR_ID=${INJECTOR_ID}
       - INJECTOR_NAME=${INJECTOR_NAME}
       - INJECTOR_LOG_LEVEL=${INJECTOR_LOG_LEVEL}
+    # Kali's packaged tools (nmap, responder, …) carry file capabilities
+    # (cap_net_raw/cap_net_admin=eip) and won't even exec in a container whose
+    # capability bounding set lacks them. Grant the network caps an attack box
+    # needs for raw-socket scans, hash capture, and privileged ports.
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+      - NET_BIND_SERVICE
     restart: always
