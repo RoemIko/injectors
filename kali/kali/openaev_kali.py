@@ -125,8 +125,11 @@ class OpenAEVKaliInjector:
                 inject_id=inject_id, data=callback_data
             )
         except Exception as e:
+            # pyoaev's AppLogger.error() takes a single pre-formatted message,
+            # not %-style args — pass an f-string so reporting the failure does
+            # not itself raise (which would leave the inject stuck PENDING).
             self.helper.injector_logger.error(
-                "Execution failed for inject %s: %s", inject_id, e
+                f"Execution failed for inject {inject_id}: {e}"
             )
             self.helper.api.inject.execution_callback(
                 inject_id=inject_id,
