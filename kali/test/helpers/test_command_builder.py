@@ -105,6 +105,45 @@ class TestGeneric(unittest.TestCase):
         with self.assertRaises(ValueError):
             cb.build_generic(["10.0.0.5"], {})
 
+    def test_extended_placeholders_resolve(self):
+        """New placeholders (wordlist/port/exec_command/lhost/lport) must
+        resolve from content, not interpolate to empty."""
+        cmd = cb.build_generic(
+            ["10.0.0.5"],
+            {
+                "command": (
+                    "run #{target} #{wordlist} #{port} "
+                    "#{exec_command} #{lhost} #{lport}"
+                ),
+                "wordlist": "/users.txt",
+                "port": "5985",
+                "exec_command": "whoami",
+                "lhost": "10.0.0.9",
+                "lport": "4444",
+            },
+        )
+        self.assertEqual(
+            cmd,
+            ["run", "10.0.0.5", "/users.txt", "5985", "whoami", "10.0.0.9", "4444"],
+        )
+
+    def test_exec_command_library_entry_substitutes(self):
+        """A library entry using #{exec_command} resolves via the field, and
+        the freehand `command` field is NOT consumed as the exec command."""
+        cmd = cb.build_generic(
+            ["10.0.0.5"],
+            {
+                "library_id": "lateral_nxc_winrm_exec",
+                "username": "bob",
+                "password": "pw",
+                "exec_command": "whoami",
+            },
+        )
+        joined = " ".join(cmd)
+        self.assertIn("whoami", joined)
+        self.assertIn("10.0.0.5", joined)
+        self.assertNotIn("#{", joined)
+
 
 class TestRedaction(unittest.TestCase):
     def test_redact_content_masks_secrets(self):

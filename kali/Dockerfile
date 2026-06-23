@@ -27,6 +27,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 python3-pip git \
     && rm -rf /var/lib/apt/lists/*
 
+# Tools used by attack-library entries that kali-linux-headless does not pull
+# in: enum4linux-ng and certipy-ad (certipy v5 -> ESC1-ESC16) are in the Kali
+# repo.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    enum4linux-ng certipy-ad \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /opt/injector_common
 COPY --from=injector_common ./ ./
 

@@ -32,6 +32,15 @@ def build_generic_contract(config: ContractConfig) -> Contract:
         ContractText(key="command", label="Freehand command (overrides library)")
     )
     builder.add_fields(build_credential_fields())
+    # Extra placeholders used by library entries (kerbrute/asreproast wordlists,
+    # non-default ports, remote-exec commands, reverse-shell callback host/port).
+    builder.optional(ContractText(key="wordlist", label="Wordlist path"))
+    builder.optional(ContractText(key="port", label="Port"))
+    builder.optional(
+        ContractText(key="exec_command", label="Command to run on target (remote exec)")
+    )
+    builder.optional(ContractText(key="lhost", label="Listener host (LHOST)"))
+    builder.optional(ContractText(key="lport", label="Listener port (LPORT)"))
     return Contract(
         contract_id="kali_generic",
         config=config,

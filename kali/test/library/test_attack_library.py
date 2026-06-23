@@ -33,6 +33,33 @@ class TestAttackLibrary(unittest.TestCase):
                     "#{" + p + "}", e.command, msg=f"placeholder {p} not in {e.id}"
                 )
 
+    def test_every_command_token_is_declared_and_known(self):
+        """Reverse check: every #{token} used in a command must be both
+        declared in placeholders and a KNOWN_PLACEHOLDER — otherwise it would
+        interpolate to empty at runtime."""
+        import re
+
+        for e in get_library_entries():
+            used = set(re.findall(r"#\{([a-z_]+)\}", e.command))
+            self.assertTrue(
+                used.issubset(KNOWN_PLACEHOLDERS),
+                msg=f"unknown token in {e.id}: {used - KNOWN_PLACEHOLDERS}",
+            )
+            self.assertEqual(
+                used,
+                set(e.placeholders),
+                msg=f"declared placeholders != used tokens in {e.id}",
+            )
+
+    def test_extended_placeholders_registered(self):
+        for p in ("wordlist", "port", "exec_command", "lhost", "lport"):
+            self.assertIn(p, KNOWN_PLACEHOLDERS)
+
+    def test_new_tools_present(self):
+        tools = {e.tool for e in get_library_entries()}
+        for t in ("certipy", "msfvenom", "smbmap", "enum4linux-ng"):
+            self.assertIn(t, tools, msg=f"expected tool {t} in library")
+
     def test_get_entry_found_and_missing(self):
         first = get_library_entries()[0]
         self.assertEqual(get_entry(first.id).id, first.id)

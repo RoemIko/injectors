@@ -20,11 +20,43 @@ Five injector contracts are registered at startup:
 
 ## Attack Library
 
-Pre-built attack commands live in `kali/library/attack_library.yml`. Each entry maps a MITRE ATT&CK technique ID to a templated shell command and a set of required input fields.
+Pre-built attack commands live in `kali/library/attack_library.yml` (47 entries) and are
+surfaced through the `kali_generic` contract's **HackTricks attack** dropdown. Each entry is a
+templated one-line command for a tool present on the image, grouped by kill-chain phase
+(`enumeration`, `credential_access`, `lateral_movement`, `privilege_escalation`,
+`persistence`).
+
+Coverage includes:
+
+- **SMB/LDAP/Kerberos recon** — NetExec (`nxc`), enum4linux-ng, smbmap, ldapsearch
+- **Credential access** — Kerberoast / AS-REP roast (impacket), kerbrute user-enum & spray,
+  SAM/LSA/DCSync dumps, BloodHound collection (`nxc --bloodhound`, bloodhound-python)
+- **ADCS abuse** — certipy `find` (ESC1-ESC16 discovery) and `req` (ESC1 impersonation)
+- **Lateral movement** — psexec / wmiexec / smbexec / atexec / dcomexec (impacket),
+  `nxc -x` SMB/WinRM command execution
+- **Payload generation** — msfvenom Windows/Linux reverse-shell artifacts
+
+Entries reference the tool's current syntax with a documentation link in each `reference`
+field.
+
+### Template placeholders
+
+A library command may use these `#{...}` placeholders, each backed by a `kali_generic`
+contract field: `target`, `domain`, `username`, `password`, `wordlist`, `port`,
+`exec_command` (the command to run for remote-exec entries), `lhost`, `lport`. Any placeholder
+used in a command **must** be declared in the entry's `placeholders` list and be one of the
+known set — the loader validates this at startup and tests enforce it, so an entry that would
+interpolate to an empty value cannot ship.
 
 ### Extending the library
 
-To add new techniques, open a data-only PR that edits `kali/library/attack_library.yml`. No Python changes are needed unless the new technique requires a new input field type not already present in `kali/contracts/common_fields.py`.
+To add new techniques, open a data-only PR that edits `kali/library/attack_library.yml`. No
+Python changes are needed **unless** the technique needs a placeholder not in the list above —
+in that case also add it to `KNOWN_PLACEHOLDERS` (`kali/library/library_loader.py`), the
+`values` map in `build_generic` (`kali/helpers/command_builder.py`), and a contract field in
+`kali/contracts/generic_contract.py`. If it needs a tool not pulled in by
+`kali-linux-headless` (e.g. enum4linux-ng, certipy-ad, kerbrute), add it to the runner stage
+of the `Dockerfile`.
 
 ## Environment Variables
 

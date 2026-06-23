@@ -13,7 +13,17 @@ KNOWN_PHASES = {
     "privilege_escalation",
     "persistence",
 }
-KNOWN_PLACEHOLDERS = {"target", "domain", "username", "password"}
+KNOWN_PLACEHOLDERS = {
+    "target",
+    "domain",
+    "username",
+    "password",
+    "wordlist",
+    "port",
+    "exec_command",
+    "lhost",
+    "lport",
+}
 
 _REQUIRED_KEYS = {"id", "name", "phase", "tool", "command", "placeholders"}
 

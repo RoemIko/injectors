@@ -146,6 +146,11 @@ def build_generic(targets: list[str], content: dict) -> list[str]:
         "domain": content.get("domain", ""),
         "username": content.get("username", ""),
         "password": content.get("password", ""),
+        "wordlist": content.get("wordlist", ""),
+        "port": content.get("port", ""),
+        "exec_command": content.get("exec_command", ""),
+        "lhost": content.get("lhost", ""),
+        "lport": content.get("lport", ""),
     }
     if freehand:
         rendered = substitute_placeholders(freehand, values) if "#{" in freehand else freehand
