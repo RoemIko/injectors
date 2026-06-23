@@ -50,6 +50,18 @@ class OpenAEVKaliInjector:
             return cb.build_impacket(targets[0], content)
         if tool == "responder":
             return cb.build_responder(content)
+        if tool == "netexec":
+            return cb.build_netexec(targets, content)
+        if tool == "enum4linux":
+            return cb.build_enum4linux(targets, content)
+        if tool == "smbmap":
+            return cb.build_smbmap(targets, content)
+        if tool == "certipy":
+            return cb.build_certipy(targets, content)
+        if tool == "bloodhound":
+            return cb.build_bloodhound(targets, content)
+        if tool == "msfvenom":
+            return cb.build_msfvenom(content)
         if tool == "generic":
             return cb.build_generic(targets, content)
         raise ValueError(f"Unknown tool: {tool}")
@@ -61,7 +73,7 @@ class OpenAEVKaliInjector:
         tool = parsed.tool
         content = DataHelpers.get_content(data)
 
-        if tool == "responder":
+        if tool in ("responder", "msfvenom"):
             targets: list[str] = []
         else:
             targets = self._resolve_targets(content, data)

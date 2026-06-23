@@ -8,7 +8,7 @@ The Kali injector exposes a curated subset of the Kali Linux toolbox to OpenAEV 
 
 ## Contracts
 
-Five injector contracts are registered at startup:
+Eleven injector contracts are registered at startup:
 
 | Contract ID | Tool | Description |
 |---|---|---|
@@ -16,7 +16,13 @@ Five injector contracts are registered at startup:
 | `kali_hydra` | hydra | Online password-brute-force attacks |
 | `kali_impacket` | impacket suite | Windows/SMB/Kerberos attack primitives |
 | `kali_responder` | Responder | LLMNR/NBT-NS/MDNS poisoning and credential capture |
-| `kali_generic` | any | Execute any shell command available on the Kali image |
+| `kali_netexec` | NetExec (nxc) | SMB/LDAP/WinRM/SSH/MSSQL enum, modules, and command exec |
+| `kali_enum4linux` | enum4linux-ng | Aggregate SMB/RPC/LDAP enumeration |
+| `kali_smbmap` | smbmap | Share listing, permissions, recursive file listing, exec |
+| `kali_certipy` | certipy-ad | AD CS (ADCS) enumeration (`find`) and ESC1 request (`req`) |
+| `kali_bloodhound` | bloodhound-python | Remote BloodHound graph collection |
+| `kali_msfvenom` | msfvenom | Offensive payload/artifact generation |
+| `kali_generic` | any | Library dropdown (45 entries) or freehand command |
 
 ## Attack Library
 

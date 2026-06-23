@@ -14,6 +14,14 @@ from kali.contracts.hydra_contract import build_hydra_contract
 from kali.contracts.impacket_contract import build_impacket_contract
 from kali.contracts.nmap_contract import build_nmap_contract
 from kali.contracts.responder_contract import build_responder_contract
+from kali.contracts.tool_contracts import (
+    build_bloodhound_contract,
+    build_certipy_contract,
+    build_enum4linux_contract,
+    build_msfvenom_contract,
+    build_netexec_contract,
+    build_smbmap_contract,
+)
 
 CONTRACT_TYPE = "openaev_kali"
 
@@ -23,6 +31,12 @@ _TOOL_BY_ID = {
     "kali_impacket": "impacket",
     "kali_responder": "responder",
     "kali_generic": "generic",
+    "kali_netexec": "netexec",
+    "kali_enum4linux": "enum4linux",
+    "kali_smbmap": "smbmap",
+    "kali_certipy": "certipy",
+    "kali_bloodhound": "bloodhound",
+    "kali_msfvenom": "msfvenom",
 }
 
 
@@ -50,6 +64,12 @@ def build_all_contracts() -> list[Contract]:
         build_hydra_contract(config),
         build_impacket_contract(config),
         build_responder_contract(config),
+        build_netexec_contract(config),
+        build_enum4linux_contract(config),
+        build_smbmap_contract(config),
+        build_certipy_contract(config),
+        build_bloodhound_contract(config),
+        build_msfvenom_contract(config),
         build_generic_contract(config),
     ]
     return prepare_contracts(contracts)

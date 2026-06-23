@@ -11,6 +11,14 @@ class TestParseContractId(unittest.TestCase):
         self.assertEqual(parse_contract_id("kali_responder").tool, "responder")
         self.assertEqual(parse_contract_id("kali_generic").tool, "generic")
 
+    def test_new_tool_contract_ids(self):
+        self.assertEqual(parse_contract_id("kali_netexec").tool, "netexec")
+        self.assertEqual(parse_contract_id("kali_enum4linux").tool, "enum4linux")
+        self.assertEqual(parse_contract_id("kali_smbmap").tool, "smbmap")
+        self.assertEqual(parse_contract_id("kali_certipy").tool, "certipy")
+        self.assertEqual(parse_contract_id("kali_bloodhound").tool, "bloodhound")
+        self.assertEqual(parse_contract_id("kali_msfvenom").tool, "msfvenom")
+
     def test_unknown_id_raises(self):
         with self.assertRaises(ValueError):
             parse_contract_id("kali_unknown")

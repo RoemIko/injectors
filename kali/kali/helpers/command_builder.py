@@ -138,6 +138,125 @@ def build_responder(content: dict) -> list[str]:
     return cmd
 
 
+def _creds(content: dict) -> list[str]:
+    """Common -u/-p (or -H hash) credential args for nxc-style tools."""
+    args: list[str] = []
+    if content.get("username"):
+        args.extend(["-u", content["username"]])
+    if content.get("hash"):
+        args.extend(["-H", content["hash"]])
+    elif content.get("password"):
+        args.extend(["-p", content["password"]])
+    return args
+
+
+def build_netexec(targets: list[str], content: dict) -> list[str]:
+    if not targets:
+        raise ValueError("At least one target is required for netexec")
+    protocol = content.get("protocol", "smb")
+    cmd = ["nxc", protocol, targets[0]]
+    cmd.extend(_creds(content))
+    if content.get("local_auth") in (True, "true"):
+        cmd.append("--local-auth")
+    module = content.get("module")
+    if module:
+        cmd.extend(["-M", module])
+    exec_command = content.get("exec_command")
+    if exec_command:
+        cmd.extend(["-x", exec_command])
+    extra = content.get("extra_args")
+    if extra:
+        cmd.extend(shlex.split(str(extra)))
+    return cmd
+
+
+def build_enum4linux(targets: list[str], content: dict) -> list[str]:
+    if not targets:
+        raise ValueError("At least one target is required for enum4linux-ng")
+    cmd = ["enum4linux-ng", "-A"]
+    if content.get("username"):
+        cmd.extend(["-u", content["username"]])
+    if content.get("password"):
+        cmd.extend(["-p", content["password"]])
+    cmd.append(targets[0])
+    return cmd
+
+
+def build_smbmap(targets: list[str], content: dict) -> list[str]:
+    if not targets:
+        raise ValueError("At least one target is required for smbmap")
+    cmd = ["smbmap", "-H", targets[0]]
+    if content.get("username"):
+        cmd.extend(["-u", content["username"]])
+    if content.get("password"):
+        cmd.extend(["-p", content["password"]])
+    if content.get("domain"):
+        cmd.extend(["-d", content["domain"]])
+    if content.get("recurse") in (True, "true"):
+        cmd.extend(["-R", "--depth", "5"])
+    exec_command = content.get("exec_command")
+    if exec_command:
+        cmd.extend(["-x", exec_command])
+    return cmd
+
+
+def build_certipy(targets: list[str], content: dict) -> list[str]:
+    if not targets:
+        raise ValueError("At least one target is required for certipy (the DC IP)")
+    action = content.get("action", "find")
+    if action not in {"find", "req"}:
+        raise ValueError(f"Unsupported certipy action: {action}")
+    username = content.get("username", "")
+    domain = content.get("domain", "")
+    upn = f"{username}@{domain}" if domain else username
+    cmd = ["certipy-ad", action, "-u", upn]
+    if content.get("password"):
+        cmd.extend(["-p", content["password"]])
+    cmd.extend(["-dc-ip", targets[0]])
+    if action == "find":
+        cmd.extend(["-vulnerable", "-enabled", "-stdout"])
+    else:  # req
+        if content.get("ca"):
+            cmd.extend(["-ca", content["ca"]])
+        if content.get("template"):
+            cmd.extend(["-template", content["template"]])
+        if content.get("upn"):
+            cmd.extend(["-upn", content["upn"]])
+    return cmd
+
+
+def build_bloodhound(targets: list[str], content: dict) -> list[str]:
+    if not targets:
+        raise ValueError("A target (the DC / nameserver) is required for bloodhound")
+    domain = content.get("domain")
+    if not domain:
+        raise ValueError("bloodhound requires a 'domain'")
+    cmd = ["bloodhound-python", "-d", domain]
+    if content.get("username"):
+        cmd.extend(["-u", content["username"]])
+    if content.get("password"):
+        cmd.extend(["-p", content["password"]])
+    cmd.extend(["-ns", targets[0], "-c", content.get("collection", "All"), "--zip"])
+    return cmd
+
+
+def build_msfvenom(content: dict) -> list[str]:
+    payload = content.get("payload")
+    if not payload:
+        raise ValueError("msfvenom requires a 'payload'")
+    lhost = content.get("lhost", "")
+    lport = content.get("lport", "")
+    fmt = content.get("format", "exe")
+    out = content.get("output", f"/tmp/payload.{fmt}")
+    cmd = ["msfvenom", "-p", payload]
+    if lhost:
+        cmd.append(f"LHOST={lhost}")
+    if lport:
+        cmd.append(f"LPORT={lport}")
+    cmd.extend(["-f", fmt, "-o", out])
+    return cmd
+
+
 def build_generic(targets: list[str], content: dict) -> list[str]:
     freehand = content.get("command")
     target = targets[0] if targets else content.get("target", "")
